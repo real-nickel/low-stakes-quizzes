@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f9fc;
+    --grid: #dbe5f1;
+    --ink: #14213d;
+    --ink-soft: #4a5774;
+    --rule: #b9c6da;
+    --marker: #c8102e;
+    --marker-bg: #fdecef;
+    --field: #ffffff;
+    --accent: #1d4ed8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f1626;
+      --grid: #19243b;
+      --ink: #e8edf7;
+      --ink-soft: #9aa7c2;
+      --rule: #2c3a58;
+      --marker: #ff6b7f;
+      --marker-bg: #2a1620;
+      --field: #162038;
+      --accent: #7aa2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .sheet { max-width: 760px; margin: 0 auto; padding: 32px 20px 96px; }
+  h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.3rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--ink-soft); }
+
+  .panel {
+    background: var(--field);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 24px;
+    margin-top: 24px;
+  }
+  .rules { padding-left: 20px; margin: 0 0 20px; }
+  .rules li { margin-bottom: 6px; }
+
+  label.lbl { display: block; font-weight: 700; margin-bottom: 4px; }
+  input[type=text], textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: var(--field);
+    border: 2px solid var(--rule);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input[type=text]:focus, textarea:focus, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-color: var(--accent);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+  button {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 12px 22px;
+  }
+  @media (prefers-color-scheme: dark) { button { color: #0f1626; } }
+  button.secondary { background: transparent; color: var(--ink); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* status bar */
+  #bar {
+    position: sticky; top: 0; z-index: 20;
+    display: none;
+    justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--ink); color: var(--paper);
+    padding: 10px 20px; font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) { #bar { background: #1c2742; color: var(--ink); } }
+
+  /* questions */
+  .q {
+    background: var(--field);
+    border: 2px solid var(--rule);
+    border-left: 8px solid var(--ink);
+    border-radius: 4px;
+    padding: 20px 22px;
+    margin-top: 20px;
+    user-select: none; -webkit-user-select: none;
+  }
+  .q .num { font-weight: 700; color: var(--ink-soft); margin-bottom: 2px; }
+  .q .prompt { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+  .q .instr { color: var(--ink-soft); margin-bottom: 14px; font-style: italic; }
+  .q .prompt.word { font-size: 1.1rem; font-weight: 400; }
+  .q .fields { display: grid; gap: 12px; user-select: text; -webkit-user-select: text; }
+  .q .answer-line { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+  .q .answer-line span { font-weight: 700; }
+
+  /* away overlay */
+  #away {
+    position: fixed; inset: 0; z-index: 100;
+    display: none; align-items: center; justify-content: center;
+    background: var(--marker-bg);
+    padding: 24px; text-align: center;
+  }
+  #away .box { max-width: 520px; border: 3px solid var(--marker); background: var(--field); padding: 28px; border-radius: 4px; }
+  #away h2 { color: var(--marker); font-size: 1.7rem; }
+
+  #done { display: none; }
+  .tick { font-size: 3rem; line-height: 1; }
+  .flag { color: var(--marker); font-weight: 700; }
+  #err { color: var(--marker); font-weight: 700; margin-top: 12px; display: none; }
+  .hp { position: absolute; left: -9999px; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div id="bar" role="status">
+  <span id="timer"></span>
+  <span id="progress"></span>
+</div>
+
+<main class="sheet">
+
+  <!-- START SCREEN -->
+  <section id="intro">
+    <h1>Algebra quiz</h1>
+    <p class="muted">20 questions &middot; expanding, simplifying and solving</p>
+
+    <div class="panel">
+      <h2>Before you start</h2>
+      <ul class="rules">
+        <li>The quiz opens in full screen and stays in this one tab.</li>
+        <li>Tab-switching, window-switching and browser shortcuts are blocked. If you do get out, the quiz is hidden until you return to full screen.</li>
+        <li>For every question, show your working and write your final answer. Your answers are sent to your teacher and are not marked automatically.</li>
+        <li>Copying, pasting and right-click are switched off.</li>
+        <li>You can only submit once. Do not refresh the page.</li>
+      </ul>
+
+      <div style="margin-bottom:20px">
+        <label class="lbl" for="name">Full name</label>
+        <input type="text" id="name" autocomplete="off">
+      </div>
+      <button id="startBtn" type="button">Start quiz</button>
+      <p id="startErr" class="flag" style="display:none;margin-top:12px">Enter your name to begin.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <form id="quiz" style="display:none" autocomplete="off" novalidate>
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+    <div id="questions"></div>
+
+    <div class="panel" style="margin-top:28px">
+      <h2>Finished?</h2>
+      <p>Check your working, then submit. You cannot change your answers after this.</p>
+      <button id="submitBtn" type="button">Submit quiz</button>
+      <p id="err"></p>
+    </div>
+  </form>
+
+  <!-- DONE -->
+  <section id="done" class="panel">
+    <div class="tick" aria-hidden="true">&#10003;</div>
+    <h2 id="doneTitle">Quiz submitted</h2>
+    <p id="doneMsg">Your answers have been sent. You can close this tab.</p>
+  </section>
+</main>
+
+<!-- AWAY OVERLAY -->
+<div id="away" role="alertdialog" aria-modal="true" aria-labelledby="awayTitle">
+  <div class="box">
+    <h2 id="awayTitle">Quiz paused</h2>
+    <p id="awayMsg"></p>
+    <button id="returnBtn" type="button">Return to full screen</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   SETTINGS - edit these
+   ========================================================= */
+const CONFIG = {
+  // FormSubmit: your email address OR the random ID FormSubmit gives you after activation.
+  // Using the random ID keeps your email address out of the page source.
+  endpoint: "ogham33@gmail.com",
+  quizTitle: "Algebra Quiz",
+  timeLimitMinutes: 0     // 0 = no time limit
+};
+
+/* =========================================================
+   QUESTIONS (20) - nothing here is auto-marked
+   type: "expand" | "simplify" | "solve" | "word"
+   ========================================================= */
+const QUESTIONS = [
+  { t: "Work out", p: "3 \u00d7 \u22125" },
+  { t: "Work out", p: "\u22129 \u00d7 \u22126" },
+  { t: "Expand", p: "5(x + 6)" },
+  { t: "Expand", p: "5(a + b)" },
+  { t: "Expand", p: "7(2 \u2212 x)" },
+  { t: "Expand and simplify", p: "3x + (2x + 5)" },
+  { t: "Expand and simplify", p: "7 + 2(2x + 5)" },
+  { t: "Expand and simplify", p: "4 \u2212 (3x \u2212 1)" },
+  { t: "Expand", p: "\u2212(2d \u2212 2)" },
+  { t: "Expand", p: "2(3x + 2y \u2212 1)" },
+  { t: "Expand and simplify", p: "7x + 8x \u2212 2(5x + 1)" },
+  { t: "Expand and simplify", p: "5 \u2212 4(2x + 3) \u2212 7x" },
+  { t: "Solve", p: "3 \u2212 6(2x \u2212 3) = 33" },
+  { t: "Solve", p: "15 + 5(x \u2212 7) = x" },
+  { t: "Read the question, then answer", word: true,
+    p: "Buns cost x pence each and a cake costs twice as much as a bun. I buy two buns and three cakes and pay \u00a31.60 altogether. How much does one bun cost?" },
+  { t: "Read the question, then answer", word: true,
+    p: "I think of a number, add 6, multiply by 2 and the result is 20. What is the number?" },
+  { t: "Read the question, then answer", word: true,
+    p: "Jane has x pence and Michael has 6 pence less than Jane. Together they have 30 pence. How much has Jane?" },
+  { t: "Solve", p: "2(4x \u2013 5) = 18" },                       // verbatim
+  { t: "Expand and simplify", p: "3(x + 4) + 2(x \u2212 1)" },     // added
+  { t: "Solve", p: "5(x \u2212 2) = 3x + 6" }                      // added
+];
+
+/* =========================================================
+   BUILD QUESTIONS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const qWrap = $("questions");
+
+QUESTIONS.forEach((q, i) => {
+  const n = i + 1;
+  const div = document.createElement("section");
+  div.className = "q";
+  div.innerHTML = `
+    <div class="num">Question ${n} of ${QUESTIONS.length}</div>
+    <div class="instr">${q.t}</div>
+    <div class="prompt ${q.word ? "word" : ""}">${q.p}</div>
+    <div class="fields">
+      <div>
+        <label class="lbl" for="w${n}">Working</label>
+        <textarea id="w${n}" name="Q${n} working" rows="3"></textarea>
+      </div>
+      <div class="answer-line">
+        <span>Answer</span>
+        <input type="text" id="a${n}" name="Q${n} answer" aria-label="Final answer to question ${n}" autocomplete="off">
+      </div>
+    </div>`;
+  // store question text as a hidden field so the email is self-explanatory
+  const h = document.createElement("input");
+  h.type = "hidden"; h.name = `Q${n} question`; h.value = `${q.t}: ${q.p}`;
+  div.appendChild(h);
+  qWrap.appendChild(div);
+});
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let running = false;
+let submitted = false;
+let awayOpen = false;
+let startTime = 0;
+let timerId = null;
+
+const fmt = ms => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+};
+
+/* =========================================================
+   FULLSCREEN HELPERS
+   ========================================================= */
+function enterFullscreen() {
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (!req) return Promise.resolve();
+  try { return Promise.resolve(req.call(el)).catch(() => {}); } catch (e) { return Promise.resolve(); }
+}
+const inFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fullscreenSupported = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+
+/* Keyboard Lock API (Chromium): while in full screen, captures Esc and many
+   browser shortcuts so they reach the page instead of the browser. */
+function lockKeys() {
+  try {
+    if (navigator.keyboard && navigator.keyboard.lock) {
+      navigator.keyboard.lock(["Escape", "Tab", "KeyT", "KeyW", "KeyN", "KeyL", "KeyR", "F5", "F11", "F12",
+        "AltLeft", "AltRight", "MetaLeft", "MetaRight", "ArrowLeft", "ArrowRight"]).catch(() => {});
+    }
+  } catch (e) {}
+}
+/* Stops the Back/Forward buttons from leaving the page */
+function trapHistory() {
+  history.pushState({ q: 1 }, "", location.href);
+  window.addEventListener("popstate", () => {
+    if (running && !submitted) { history.pushState({ q: 1 }, "", location.href); showAway("tried to navigate away"); }
+  });
+}
+/* Any click or key while paused snaps the page back into full screen */
+function reenter() {
+  if (!running || submitted) return;
+  if (fullscreenSupported() && !inFullscreen()) { enterFullscreen().then(lockKeys); }
+}
+document.addEventListener("click", reenter, true);
+document.addEventListener("keydown", reenter, true);
+
+/* =========================================================
+   START
+   ========================================================= */
+$("startBtn").addEventListener("click", async () => {
+  if (!$("name").value.trim()) {
+    $("startErr").style.display = "block";
+    return;
+  }
+  await enterFullscreen();
+  lockKeys();
+  trapHistory();
+  $("intro").style.display = "none";
+  $("quiz").style.display = "block";
+  $("bar").style.display = "flex";
+  window.scrollTo(0, 0);
+  running = true;
+  startTime = Date.now();
+  updateBar();
+  timerId = setInterval(tick, 500);
+});
+
+function tick() {
+  if (!running) return;
+  const elapsed = Date.now() - startTime;
+  if (CONFIG.timeLimitMinutes > 0) {
+    const left = CONFIG.timeLimitMinutes * 60000 - elapsed;
+    $("timer").textContent = "Time left " + fmt(left);
+    if (left <= 0) finish("Time limit reached");
+  } else {
+    $("timer").textContent = "Time " + fmt(elapsed);
+  }
+  const answered = QUESTIONS.reduce((c, _, i) => c + ($("a" + (i + 1)).value.trim() ? 1 : 0), 0);
+  $("progress").textContent = answered + " / " + QUESTIONS.length + " answered";
+}
+function updateBar() {
+  tick();
+}
+
+/* =========================================================
+   LOCKDOWN: detect leaving the quiz
+   ========================================================= */
+function violation(kind) {
+  if (!running || submitted) return;
+  showAway(kind);
+}
+
+function showAway(kind) {
+  awayOpen = true;
+  $("awayMsg").textContent = "The quiz is hidden because you " + kind + ". Return to full screen to carry on. Your timer is still running.";
+  $("away").style.display = "flex";
+  $("returnBtn").focus();
+}
+
+$("returnBtn").addEventListener("click", async () => {
+  await enterFullscreen();
+  lockKeys();
+  $("away").style.display = "none";
+  awayOpen = false;
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) violation("switched tab or minimised the window");
+});
+window.addEventListener("blur", () => {
+  // Fires when focus moves to another window, devtools, or another tab
+  setTimeout(() => { if (!document.hasFocus()) violation("moved to another window"); }, 150);
+});
+function onFsChange() {
+  if (running && !submitted && fullscreenSupported() && !inFullscreen()) violation("exited full screen");
+}
+document.addEventListener("fullscreenchange", onFsChange);
+document.addEventListener("webkitfullscreenchange", onFsChange);
+
+// Blur/hide the questions while the warning is up so nothing is readable
+window.addEventListener("pagehide", () => { if (running && !submitted) violation("left the page"); });
+window.addEventListener("beforeunload", e => {
+  if (running && !submitted) { e.preventDefault(); e.returnValue = ""; }
+});
+
+// Disable copy / cut / paste / context menu / common shortcuts
+["copy", "cut", "paste", "contextmenu", "dragstart", "drop"].forEach(ev =>
+  document.addEventListener(ev, e => { if (running) e.preventDefault(); })
+);
+document.addEventListener("keydown", e => {
+  if (!running || submitted) return;
+  const k = e.key.toLowerCase();
+  const ctrl = e.ctrlKey || e.metaKey;
+  const blocked =
+    ["F5", "F11", "F12", "F6", "PrintScreen", "Escape", "Meta", "ContextMenu"].includes(e.key) ||
+    (e.altKey && ["Tab", "ArrowLeft", "ArrowRight", "F4", "Home"].includes(e.key)) ||
+    (ctrl && ["c", "v", "x", "p", "s", "u", "f", "w", "t", "n", "l", "r", "d", "h", "j", "o", "tab", "pageup", "pagedown"].includes(k)) ||
+    (ctrl && /^[1-9]$/.test(k)) ||
+    (ctrl && e.shiftKey && ["i", "j", "c", "t", "n", "w", "p", "delete"].includes(k));
+  if (blocked) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "F12" || (ctrl && e.shiftKey && ["i", "j", "c"].includes(k))) violation("tried to open developer tools");
+  }
+}, true);
+
+/* =========================================================
+   SUBMIT (FormSubmit AJAX endpoint - static-site friendly)
+   ========================================================= */
+$("submitBtn").addEventListener("click", () => {
+  const unanswered = QUESTIONS.filter((_, i) => !$("a" + (i + 1)).value.trim()).length;
+  const msg = unanswered
+    ? `You have ${unanswered} question(s) without an answer. Submit anyway?`
+    : "Submit your quiz now? You cannot change anything afterwards.";
+  if (confirm(msg)) finish(null);
+});
+
+async function finish(autoReason) {
+  if (submitted) return;
+  submitted = true;          // stops violation tracking immediately
+  running = false;
+  clearInterval(timerId);
+  $("away").style.display = "none";
+
+  const fd = new FormData($("quiz"));
+  fd.append("Student name", $("name").value.trim());
+  fd.append("Submitted at", new Date().toString());
+  fd.append("Time taken", fmt(Date.now() - startTime));
+  if (autoReason) fd.append("Auto-submitted", autoReason);
+  fd.append("_subject", `${CONFIG.quizTitle}: ${$("name").value.trim()}${autoReason ? " [AUTO-SUBMITTED]" : ""}`);
+  fd.append("_template", "table");
+  fd.append("_captcha", "false");
+
+  $("submitBtn").disabled = true;
+  $("err").style.display = "none";
+
+  try {
+    const res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CONFIG.endpoint), {
+      method: "POST",
+      headers: { "Accept": "application/json" },
+      body: fd
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === "false" || data.success === false) throw new Error(data.message || "Send failed");
+    showDone(autoReason);
+  } catch (e) {
+    // Allow another attempt; keep answers on the page
+    submitted = false;
+    $("submitBtn").disabled = false;
+    $("err").textContent = "Could not send your answers. Check your connection and press Submit again. " + (e.message || "");
+    $("err").style.display = "block";
+    $("err").scrollIntoView({ block: "center" });
+    if (autoReason) running = false; // do not keep striking after an auto-submit attempt
+  }
+}
+
+function showDone(autoReason) {
+  $("quiz").style.display = "none";
+  $("bar").style.display = "none";
+  $("done").style.display = "block";
+  if (autoReason) {
+    $("doneTitle").textContent = "Time is up";
+    $("doneMsg").textContent = "Your quiz was submitted automatically. You can close this tab.";
+  }
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
